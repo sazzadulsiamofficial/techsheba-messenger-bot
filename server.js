@@ -206,7 +206,10 @@ function readBody(req) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+// Exported so Vercel's api/webhook.js and api/index.js can reuse it as a
+// serverless function. When run directly (node server.js / Render), it
+// still starts its own HTTP server — see the guard at the bottom.
+async function handleRequest(req, res) {
   const url = new URL(req.url, 'http://localhost');
 
   // Meta webhook verification (GET) — Meta checks VERIFY_TOKEN once at setup.
@@ -257,6 +260,14 @@ const server = http.createServer(async (req, res) => {
   // Health check for the host.
   res.writeHead(200, { 'Content-Type': 'text/plain' });
   res.end('Messenger bot is running.');
-});
+}
 
-server.listen(PORT, () => console.log('Listening on port ' + PORT));
+module.exports = handleRequest;
+
+// Only start a listening server when run directly (node server.js).
+// When Vercel requires this file from api/webhook.js / api/index.js,
+// require.main !== module, so no server is started here.
+if (require.main === module) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, () => console.log('Listening on port ' + PORT));
+}
