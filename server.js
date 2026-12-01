@@ -30,11 +30,14 @@ const PORT = Number(process.env.PORT || 3000);
 // business / a client, replace this block and faq-techsheba.md — the code
 // stays the same.
 const BUSINESS =
-  'Tech Sheba Digital, Dhaka — digital marketing, content creation and ' +
-  'AI video services for clients. Services: Meta/Google ads, SEO, social ' +
-  'media content, AI video, website building, business growth. Prices are given per project after a short chat — ' +
+  'Tech Sheba Digital, Dhaka — full digital solution for businesses. ' +
+  'Services: Digital Marketing (Meta/Google ads, social media marketing, branding, lead generation), ' +
+  'Creative Design (graphic design, logo design, motion graphics & video, AI video), ' +
+  'Digital Solution (business page setup, social media management, SEO, landing page design, website design & development, business growth). ' +
+  'Why choose us: experienced team, business-based customized strategy, quality and on-time service, regular reporting and support, committed to long-term business growth. ' +
+  'Prices are given per project after a short chat — ' +
   'the bot never quotes a fixed price. For orders or a quote, the bot asks ' +
-  'for the service needed and a contact number, then says Siam will reply personally.';
+  'for the service needed and a contact number, then says Siam will reply personally. Contact WhatsApp: 01817306832.';
 // ----------------------------------------------------------------------------
 
 // Simple keyword FAQ. Keep answers short; Bangla first, English in brackets.
@@ -47,7 +50,22 @@ const FAQ = [
   {
     keys: ['service', 'সার্ভিস', 'কী করেন', 'কি করেন', 'offer', 'website', 'ওয়েবসাইট', 'business growth', 'ব্যবসা', 'grow', 'গ্রো'],
     answer:
-      'আমরা করি: Meta/Google Ads, SEO, social media content, AI video, ওয়েবসাইট বানানো, আর ব্যবসা গ্রো করা। কোনটা লাগবে বলুন, detail পাঠাচ্ছি। (We do Meta/Google Ads, SEO, social media content, AI video, website building and business growth — tell us which one you need.)',
+      'আমরা করি: ডিজিটাল মার্কেটিং (Meta/Google Ads, সোশ্যাল মিডিয়া মার্কেটিং, ব্র্যান্ডিং, লিড জেনারেশন), ক্রিয়েটিভ ডিজাইন (গ্রাফিক ডিজাইন, লোগো ডিজাইন, মোশন গ্রাফিক্স ও ভিডিও, AI video), আর ডিজিটাল সল্যুশন (বিজনেস পেজ সেটআপ, সোশ্যাল মিডিয়া ম্যানেজমেন্ট, SEO, ল্যান্ডিং পেজ, ওয়েবসাইট ডিজাইন ও ডেভেলপমেন্ট, ব্যবসা গ্রো করা)। কোনটা লাগবে বলুন, detail পাঠাচ্ছি। (We do digital marketing, creative design and digital solutions — tell us which one you need.)',
+  },
+  {
+    keys: ['graphic', 'গ্রাফিক', 'logo', 'লোগো', 'branding', 'ব্র্যান্ডিং', 'lead', 'লিড', 'motion', 'মোশন'],
+    answer:
+      'ডিজাইন আর ব্র্যান্ডিং করি: গ্রাফিক ডিজাইন, লোগো ডিজাইন, মোশন গ্রাফিক্স ও ভিডিও, ব্র্যান্ডিং, আর লিড জেনারেশন। কোনটা লাগবে আর আপনার নাম্বারটা দিন, Siam নিজে quote দেবে। (We do graphic design, logo design, motion graphics & video, branding and lead generation — please tell us which one you need and your number, and Siam will send a quote personally.)',
+  },
+  {
+    keys: ['landing', 'ল্যান্ডিং', 'page setup', 'পেজ সেটআপ', 'social media management', 'ম্যানেজমেন্ট'],
+    answer:
+      'বিজনেস পেজ সেটআপ, সোশ্যাল মিডিয়া ম্যানেজমেন্ট, আর ল্যান্ডিং পেজ ডিজাইন — সবই করি। কোনটা লাগবে আর নাম্বারটা দিন, Siam নিজে detail জানাবে। (We do business page setup, social media management and landing page design — please tell us which one you need and your number.)',
+  },
+  {
+    keys: ['কেন', 'why choose', 'ভালো কেন', 'বেছে নেবো', 'বেছে নেবেন', 'কেন আপনাদের'],
+    answer:
+      'আমাদের অভিজ্ঞ ও দক্ষ টিম আছে, প্রতিটা ব্যবসার জন্য কাস্টমাইজড কৌশল বানাই, মানসম্মত আর সময়মতো সেবা দিই, নিয়মিত রিপোর্টিং ও সাপোর্ট থাকে — আর আপনার ব্যবসার দীর্ঘমেয়াদি প্রবৃদ্ধিতে আমরা প্রতিশ্রুতিবদ্ধ। (Experienced team, customized strategy for your business, quality on-time service, regular reporting and support — committed to your long-term growth.)',
   },
   {
     keys: ['ওয়েবসাইট বানাতে', 'website বানাতে', 'ওয়েবসাইটের', 'site বানাতে'],
@@ -102,7 +120,7 @@ const FAQ = [
   {
     keys: ['hello', 'hi', 'hey', 'আসসালামু', 'সালাম', 'হাই'],
     answer:
-      'আসসালামু আলাইকুম! Tech Sheba Digital-এ স্বাগতম। কী help লাগবে — ads, content, website, AI video, না business growth? (Hello! Welcome to Tech Sheba Digital — how can we help: ads, content, website, AI video or business growth?)',
+      'আসসালামু আলাইকুম! Tech Sheba Digital-এ স্বাগতম। কী help লাগবে — ads, design, website, AI video, SEO, না business growth? (Hello! Welcome to Tech Sheba Digital — how can we help: ads, design, website, AI video, SEO or business growth?)',
   },
 ];
 
