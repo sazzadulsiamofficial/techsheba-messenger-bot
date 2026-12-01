@@ -16,10 +16,6 @@
 //
 // Meta's rule: a Page can only reply within 24 hours of the customer's message.
 // This bot only answers incoming messages, so it stays inside that rule.
-//
-// Vercel note: the request handler is exported below so Vercel serverless
-// functions (api/index.js, api/webhook.js) can reuse it. Running
-// `node server.js` directly still starts the HTTP server as before.
 
 const http = require('http');
 
@@ -36,7 +32,7 @@ const PORT = Number(process.env.PORT || 3000);
 const BUSINESS =
   'Tech Sheba Digital, Dhaka — digital marketing, content creation and ' +
   'AI video services for clients. Services: Meta/Google ads, SEO, social ' +
-  'media content, AI video. Prices are given per project after a short chat — ' +
+  'media content, AI video, website building, business growth. Prices are given per project after a short chat — ' +
   'the bot never quotes a fixed price. For orders or a quote, the bot asks ' +
   'for the service needed and a contact number, then says Siam will reply personally.';
 // ----------------------------------------------------------------------------
@@ -46,12 +42,52 @@ const FAQ = [
   {
     keys: ['price', 'দাম', 'কত', 'cost', 'charge', 'ফি'],
     answer:
-      'দামটা সার্ভিস আর কাজের উপর নির্ভর করে — একটা fixed price নেই। আপনি কোন সার্ভিসটা চান (ads / content / AI video) আর আপনার নাম্বারটা দিলে Siam নিজে quote দেবে। (Price depends on the service — please tell us which service you need and your number, and Siam will send a quote personally.)',
+      'দামটা সার্ভিস আর কাজের উপর নির্ভর করে — একটা fixed price নেই। আপনি কোন সার্ভিসটা চান (ads / content / AI video / website / business growth) আর আপনার নাম্বারটা দিলে Siam নিজে quote দেবে। (Price depends on the service — please tell us which service you need and your number, and Siam will send a quote personally.)',
   },
   {
-    keys: ['service', 'সার্ভিস', 'কী করেন', 'কি করেন', 'offer'],
+    keys: ['service', 'সার্ভিস', 'কী করেন', 'কি করেন', 'offer', 'website', 'ওয়েবসাইট', 'business growth', 'ব্যবসা', 'grow', 'গ্রো'],
     answer:
-      'আমরা করি: Meta/Google Ads, SEO, social media content, আর AI video। কোনটা লাগবে বলুন, detail পাঠাচ্ছি। (We do Meta/Google Ads, SEO, social media content and AI video — tell us which one you need.)',
+      'আমরা করি: Meta/Google Ads, SEO, social media content, AI video, ওয়েবসাইট বানানো, আর ব্যবসা গ্রো করা। কোনটা লাগবে বলুন, detail পাঠাচ্ছি। (We do Meta/Google Ads, SEO, social media content, AI video, website building and business growth — tell us which one you need.)',
+  },
+  {
+    keys: ['ওয়েবসাইট বানাতে', 'website বানাতে', 'ওয়েবসাইটের', 'site বানাতে'],
+    answer:
+      'ওয়েবসাইট বানাতে আপনার ব্যবসার নাম, কি কি পেজ লাগবে, আর ছবি/তথ্য লাগবে। আপনার নাম্বারটা দিন, Siam নিজে সময় আর quote জানাবে। (To build a website we need your business name, which pages you need, and photos/info — please share your number and Siam will confirm the timeline and quote.)',
+  },
+  {
+    keys: ['delivery', 'ডেলিভারি', 'কতদিন', 'কবে পাবো', 'turnaround', 'দিন লাগবে'],
+    answer:
+      'কাজের ধরন আর সাইজের উপর নির্ভর করে — AI video, ওয়েবসাইট, ads-এর সময় আলাদা। কোন সার্ভিসটা চান আর নাম্বারটা দিন, Siam নিজে সময়টা জানাবে। (Delivery time depends on the service and size — please tell us which service you need and your number, and Siam will confirm the timeline.)',
+  },
+  {
+    keys: ['payment', 'পেমেন্ট', 'bKash', 'বিকাশ', 'nagad', 'নগদ', 'bank', 'ব্যাংক', 'advance', 'অগ্রিম'],
+    answer:
+      'পেমেন্টের ব্যাপারটা Siam নিজে confirm করবে — কোন সার্ভিসটা চান আর নাম্বারটা দিন, উনি পেমেন্টের উপায়টা জানিয়ে দেবে। (Siam will confirm the payment method personally — please tell us the service and your number.)',
+  },
+  {
+    keys: ['whatsapp', 'হোয়াটসঅ্যাপ', 'ফোন', 'contact', 'যোগাযোগ', 'call', 'কল'],
+    answer:
+      'WhatsApp-এ যোগাযোগ করতে চাইলে এই নাম্বারে মেসেজ দিন: 01817306832। আর এই Messenger-এই মেসেজ দিলেও Siam নিজে reply দেবে। (You can message us on WhatsApp at 01817306832, or message here on Messenger and Siam will reply personally.)',
+  },
+  {
+    keys: ['portfolio', 'পোর্টফোলিও', 'নমুনা', 'sample', 'আগের কাজ', 'example', 'উদাহরণ', 'demo'],
+    answer:
+      'আগের কাজের নমুনা দেখতে চাইলে কোন সার্ভিসের নমুনা চান বলুন — ads, AI video, না ওয়েবসাইট? Siam নিজে নমুনা পাঠাবে। (Please tell us which service you want samples of — ads, AI video or website — and Siam will send samples personally.)',
+  },
+  {
+    keys: ['budget', 'বাজেট', 'ad spend'],
+    answer:
+      'Ads-এর বাজেট কাজ আর লক্ষ্যের উপর নির্ভর করে — ad spend আলাদা থাকে। কোন ব্যবসার জন্য ads চান আর নাম্বারটা দিন, Siam নিজে বাজেটটা জানাবে। (Ad budget depends on the work and goal, and ad spend is separate — please tell us the business and your number, and Siam will confirm the budget.)',
+  },
+  {
+    keys: ['ai video', 'এআই ভিডিও', 'ভিডিও বানাতে'],
+    answer:
+      'AI video কত সেকেন্ডের হবে আর কয়বার ঠিক করে দেওয়া যাবে, সেটা কাজের উপর নির্ভর করে। কোন ধরনের ভিডিও চান আর নাম্বারটা দিন, Siam নিজে জানাবে। (AI video length and revisions depend on the work — please tell us what kind of video you need and your number, and Siam will confirm.)',
+  },
+  {
+    keys: ['কি লাগবে', 'কি দিতে হবে', 'শুরু করতে', 'লোগো', 'logo'],
+    answer:
+      'শুরু করতে সাধারণত ব্যবসার নাম, লোগো (থাকলে), ছবি আর কি চান সেটা লাগে। কোন সার্ভিসটা চান বলুন, Siam নিজে লিস্টটা পাঠাবে। (To start we usually need your business name, logo if you have one, photos and what you want — please tell us the service and Siam will send the list.)',
   },
   {
     keys: ['order', 'অর্ডার', 'book', 'বুক', 'নিতে চাই'],
@@ -66,7 +102,7 @@ const FAQ = [
   {
     keys: ['hello', 'hi', 'hey', 'আসসালামু', 'সালাম', 'হাই'],
     answer:
-      'আসসালামু আলাইকুম! Tech Sheba Digital-এ স্বাগতম। কী help লাগবে — ads, content, না AI video? (Hello! Welcome to Tech Sheba Digital — how can we help: ads, content or AI video?)',
+      'আসসালামু আলাইকুম! Tech Sheba Digital-এ স্বাগতম। কী help লাগবে — ads, content, website, AI video, না business growth? (Hello! Welcome to Tech Sheba Digital — how can we help: ads, content, website, AI video or business growth?)',
   },
 ];
 
@@ -115,6 +151,8 @@ async function sendMessage(recipientId, text) {
     return false;
   }
   try {
+    // Graph v27.0 (matches the webhook version Meta uses now). v20.0 is old
+    // and its send call was failing from the Vercel function.
     const res = await fetch(
       'https://graph.facebook.com/v27.0/me/messages?access_token=' +
         encodeURIComponent(PAGE_ACCESS_TOKEN),
@@ -150,13 +188,8 @@ function readBody(req) {
   });
 }
 
-async function handleRequest(req, res) {
-  // On Vercel, req.url can be /api/webhook or /api/index even after a
-  // rewrite, so normalize those to /webhook and / before routing.
-  const normalizedUrl = (req.url || '/')
-    .replace(/^\/api\/webhook/, '/webhook')
-    .replace(/^\/api\/index\/?$/, '/');
-  const url = new URL(normalizedUrl, 'http://localhost');
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
 
   // Meta webhook verification (GET) — Meta checks VERIFY_TOKEN once at setup.
   if (req.method === 'GET' && url.pathname === '/webhook') {
@@ -173,7 +206,11 @@ async function handleRequest(req, res) {
     return;
   }
 
-  // Incoming message events (POST) — answer fast, always return 200 quickly.
+  // Incoming message events (POST).
+  // IMPORTANT (Vercel serverless): do NOT end the response before sending.
+  // The function can be frozen right after res.end(), so the Graph send
+  // often never ran — Meta got 200 but the customer got no reply. Read the
+  // body, send the reply first, and only then answer 200.
   if (req.method === 'POST' && url.pathname === '/webhook') {
     try {
       const body = JSON.parse(await readBody(req));
@@ -202,13 +239,6 @@ async function handleRequest(req, res) {
   // Health check for the host.
   res.writeHead(200, { 'Content-Type': 'text/plain' });
   res.end('Messenger bot is running.');
-}
+});
 
-const server = http.createServer(handleRequest);
-
-// Export the handler for Vercel serverless functions (api/*.js).
-// Only start a listening server when run directly: `node server.js`.
-module.exports = handleRequest;
-if (require.main === module) {
-  server.listen(PORT, () => console.log('Listening on port ' + PORT));
-}
+server.listen(PORT, () => console.log('Listening on port ' + PORT));
