@@ -16,6 +16,10 @@
 //
 // Meta's rule: a Page can only reply within 24 hours of the customer's message.
 // This bot only answers incoming messages, so it stays inside that rule.
+//
+// Vercel note: the request handler is exported below so Vercel serverless
+// functions (api/index.js, api/webhook.js) can reuse it. Running
+// `node server.js` directly still starts the HTTP server as before.
 
 const http = require('http');
 
@@ -133,7 +137,7 @@ function readBody(req) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const url = new URL(req.url, 'http://localhost');
 
   // Meta webhook verification (GET) — Meta checks VERIFY_TOKEN once at setup.
@@ -180,6 +184,13 @@ const server = http.createServer(async (req, res) => {
   // Health check for the host.
   res.writeHead(200, { 'Content-Type': 'text/plain' });
   res.end('Messenger bot is running.');
-});
+}
 
-server.listen(PORT, () => console.log('Listening on port ' + PORT));
+const server = http.createServer(handleRequest);
+
+// Export the handler for Vercel serverless functions (api/*.js).
+// Only start a listening server when run directly: `node server.js`.
+module.exports = handleRequest;
+if (require.main === module) {
+  server.listen(PORT, () => console.log('Listening on port ' + PORT));
+}
