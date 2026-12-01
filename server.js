@@ -111,21 +111,34 @@ async function groqReply(userText) {
 
 async function sendMessage(recipientId, text) {
   if (!PAGE_ACCESS_TOKEN) {
-    console.log('[would send to ' + recipientId + ']: ' + text);
-    return;
+    console.log('[send skipped: PAGE_ACCESS_TOKEN is not set] to ' + recipientId);
+    return false;
   }
-  await fetch(
-    'https://graph.facebook.com/v20.0/me/messages?access_token=' +
-      encodeURIComponent(PAGE_ACCESS_TOKEN),
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        recipient: { id: recipientId },
-        message: { text: text.slice(0, 1900) },
-      }),
-    },
-  );
+  try {
+    const res = await fetch(
+      'https://graph.facebook.com/v27.0/me/messages?access_token=' +
+        encodeURIComponent(PAGE_ACCESS_TOKEN),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recipient: { id: recipientId },
+          message: { text: text.slice(0, 1900) },
+        }),
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    const body = await res.text();
+    if (!res.ok) {
+      console.error('send failed:', res.status, body.slice(0, 500));
+      return false;
+    }
+    console.log('send ok:', res.status, 'to ' + recipientId);
+    return true;
+  } catch (e) {
+    console.error('send error:', e.message);
+    return false;
+  }
 }
 
 function readBody(req) {
@@ -162,8 +175,6 @@ async function handleRequest(req, res) {
 
   // Incoming message events (POST) — answer fast, always return 200 quickly.
   if (req.method === 'POST' && url.pathname === '/webhook') {
-    res.writeHead(200);
-    res.end('EVENT_RECEIVED');
     try {
       const body = JSON.parse(await readBody(req));
       if (body.object === 'page') {
@@ -183,6 +194,8 @@ async function handleRequest(req, res) {
     } catch (e) {
       console.error('webhook error:', e.message);
     }
+    res.writeHead(200);
+    res.end('EVENT_RECEIVED');
     return;
   }
 
