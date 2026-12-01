@@ -1,1 +1,11 @@
-{"description":"Messenger bot for Tech Sheba Digital Facebook Page","engines":{"node":">=18"},"main":"server.js","name":"techsheba-messenger-bot","scripts":{"start":"node server.js"},"version":"1.0.0"}
+{
+  "description": "Messenger bot for Tech Sheba Digital Facebook Page",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "techsheba-messenger-bot",
+  "scripts": {
+    "start": "node local-server.js"
+  },
+  "version": "1.0.0"
+}
