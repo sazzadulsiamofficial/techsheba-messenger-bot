@@ -138,7 +138,12 @@ function readBody(req) {
 }
 
 async function handleRequest(req, res) {
-  const url = new URL(req.url, 'http://localhost');
+  // On Vercel, req.url can be /api/webhook or /api/index even after a
+  // rewrite, so normalize those to /webhook and / before routing.
+  const normalizedUrl = (req.url || '/')
+    .replace(/^\/api\/webhook/, '/webhook')
+    .replace(/^\/api\/index\/?$/, '/');
+  const url = new URL(normalizedUrl, 'http://localhost');
 
   // Meta webhook verification (GET) — Meta checks VERIFY_TOKEN once at setup.
   if (req.method === 'GET' && url.pathname === '/webhook') {
