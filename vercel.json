@@ -1,6 +1,1 @@
-{
-  "rewrites": [
-    { "source": "/webhook", "destination": "/api/webhook" },
-    { "source": "/", "destination": "/api/index" }
-  ]
-}
+{"rewrites":[{"destination":"/api/webhook","source":"/webhook"},{"destination":"/api/privacy","source":"/privacy"},{"destination":"/api/index","source":"/"}]}
